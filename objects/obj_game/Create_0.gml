@@ -51,6 +51,19 @@ title_load_game_button = ui_button_create(
 selected_campaign_difficulty = CampaignDifficulty.NONE;
 
 // --------------------------------------------------
+// CAMPAIGN SETUP COMPUTER CURSOR
+// --------------------------------------------------
+
+campaign_cursor_x = 475;
+campaign_cursor_y = 250;
+
+campaign_monitor_bounds = {
+    left: 187,
+    top: 53,
+    right: 762,
+    bottom: 448
+};
+// --------------------------------------------------
 // EVENT LIBRARY INITIALIZATION
 // --------------------------------------------------
 

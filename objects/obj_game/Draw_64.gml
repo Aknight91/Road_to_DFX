@@ -12,3 +12,37 @@ draw_primary_screen(
     screen_manager.get_current_screen(),
     id
 );
+
+// --------------------------------------------------
+// CAMPAIGN SETUP COMPUTER CURSOR
+// --------------------------------------------------
+
+if (screen_manager.get_current_screen() == ScreenId.CAMPAIGN_SETUP)
+{
+    // Draw a simple pixel-style mouse pointer.
+    draw_set_color(c_black);
+
+    draw_triangle(
+        campaign_cursor_x,
+        campaign_cursor_y,
+        campaign_cursor_x,
+        campaign_cursor_y + 18,
+        campaign_cursor_x + 13,
+        campaign_cursor_y + 13,
+        false
+    );
+
+    draw_set_color(c_white);
+
+    draw_triangle(
+        campaign_cursor_x + 2,
+        campaign_cursor_y + 3,
+        campaign_cursor_x + 2,
+        campaign_cursor_y + 14,
+        campaign_cursor_x + 10,
+        campaign_cursor_y + 12,
+        false
+    );
+
+    draw_set_color(c_white);
+}

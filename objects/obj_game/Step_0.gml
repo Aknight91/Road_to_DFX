@@ -10,7 +10,30 @@
 
 var _screen_at_step_start =
     screen_manager.get_current_screen();
+// --------------------------------------------------
+// CAMPAIGN SETUP COMPUTER CURSOR
+// --------------------------------------------------
 
+if (_screen_at_step_start == ScreenId.CAMPAIGN_SETUP)
+{
+    window_set_cursor(cr_none);
+
+    campaign_cursor_x = clamp(
+        device_mouse_x_to_gui(0),
+        campaign_monitor_bounds.left,
+        campaign_monitor_bounds.right
+    );
+
+    campaign_cursor_y = clamp(
+        device_mouse_y_to_gui(0),
+        campaign_monitor_bounds.top,
+        campaign_monitor_bounds.bottom
+    );
+}
+else
+{
+    window_set_cursor(cr_default);
+}
 // Capture the overlay active before input is processed.
 // Prevents one click from affecting multiple overlay states.
 
