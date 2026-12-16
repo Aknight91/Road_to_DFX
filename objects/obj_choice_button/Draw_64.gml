@@ -1,9 +1,20 @@
-/// @description Draw a scrollable, clipped gameplay choice button
+
+/// @description Draw clipped gameplay choice using shared UI renderer
+
+
+// --------------------------------------------------
+// VALIDATE CONTROLLER
+// --------------------------------------------------
 
 if (!instance_exists(controller))
 {
     exit;
 }
+
+
+// --------------------------------------------------
+// VALIDATE SCREEN
+// --------------------------------------------------
 
 if (controller.screen_manager.get_current_screen()
     != ScreenId.GAMEPLAY)
@@ -11,69 +22,97 @@ if (controller.screen_manager.get_current_screen()
     exit;
 }
 
-if (controller.get_campaign_phase() != CampaignPhase.CHOOSING)
+
+// --------------------------------------------------
+// VALIDATE CAMPAIGN PHASE
+// --------------------------------------------------
+
+if (controller.get_campaign_phase()
+    != CampaignPhase.CHOOSING)
 {
     exit;
 }
+
+
+// --------------------------------------------------
+// VALIDATE CHOICE
+// --------------------------------------------------
 
 if (choice_index < 0)
 {
     exit;
 }
 
+
+// --------------------------------------------------
+// GET CURRENT EVENT AND VIEWPORT
+// --------------------------------------------------
+
 var _event = controller.get_current_campaign_event();
+
 if (!is_struct(_event))
 {
     exit;
 }
 
 var _region = get_ui_regions(_event).choices;
+
 var _scroll = gameplay_choice_scroll_state(_event).offset;
+
 var _visible_y = button_y - _scroll;
 
-// Skip fully out-of-view buttons.
+
+// --------------------------------------------------
+// SKIP FULLY INVISIBLE BUTTONS
+// --------------------------------------------------
+
 if (_visible_y + button_height <= _region.y
 || _visible_y >= _region.y + _region.height)
 {
     exit;
 }
 
-// Clip partially visible buttons to the shared choice panel.
+
+// --------------------------------------------------
+// SYNCHRONIZE SHARED BUTTON DEFINITION
+// --------------------------------------------------
+
+ui_button_set_bounds(
+    button_ui_state,
+    {
+        x: button_x,
+        y: _visible_y,
+        width: button_width,
+        height: button_height
+    }
+);
+
+button_ui_state.label = choice_label;
+button_ui_state.style = button_style;
+button_ui_state.enabled = true;
+button_ui_state.visible = true;
+
+
+// Preserve the interaction state calculated in Step.
+button_ui_state.hovered = is_hovered;
+
+
+// --------------------------------------------------
+// CLIP TO CHOICE VIEWPORT
+// --------------------------------------------------
+
 var _previous_scissor = gameplay_choice_begin_clip(_region);
 
-if (is_hovered)
-{
-    draw_set_color(make_color_rgb(190, 210, 235));
-}
-else
-{
-    draw_set_color(make_color_rgb(225, 225, 225));
-}
 
-draw_rectangle(
-    button_x,
-    _visible_y,
-    button_x + button_width,
-    _visible_y + button_height,
-    false
-);
+// --------------------------------------------------
+// SHARED BUTTON RENDERING
+// --------------------------------------------------
 
-draw_set_color(c_black);
-draw_rectangle(
-    button_x,
-    _visible_y,
-    button_x + button_width,
-    _visible_y + button_height,
-    true
-);
+draw_ui_button(button_ui_state);
 
-draw_text_ext(
-    button_x + 8,
-    _visible_y + 8,
-    choice_label,
-    -1,
-    button_width - 16
-);
 
-// Always restore GPU state before drawing the next UI element.
+// --------------------------------------------------
+// RESTORE GPU CLIPPING STATE
+// --------------------------------------------------
+
 gameplay_choice_end_clip(_previous_scissor);

@@ -1,4 +1,5 @@
-/// @description Draw the Continue button
+
+/// @description Draw the shared Continue button
 
 // Only draw when the controller exists
 if (!instance_exists(controller))
@@ -12,54 +13,22 @@ if (controller.get_campaign_phase() != CampaignPhase.REVIEWING)
     exit;
 }
 
-
-// Button background
-if (is_hovered)
-{
-    draw_set_color(make_color_rgb(0, 0, 128));
-}
-else
-{
-    draw_set_color(make_color_rgb(220, 220, 220));
-}
-
-draw_rectangle(
-    button_x,
-    button_y,
-    button_x + button_width,
-    button_y + button_height,
-    false
+// Synchronize button properties
+ui_button_set_bounds(
+    button_ui_state,
+    {
+        x: button_x,
+        y: button_y,
+        width: button_width,
+        height: button_height
+    }
 );
 
-// Button border
-draw_set_color(c_black);
-draw_rectangle(
-    button_x,
-    button_y,
-    button_x + button_width,
-    button_y + button_height,
-    true
-);
+button_ui_state.label = "CONTINUE";
+button_ui_state.style = UIButtonStyle.PRIMARY;
+button_ui_state.enabled = true;
+button_ui_state.visible = true;
+button_ui_state.hovered = is_hovered;
 
-// Center the button label
-draw_set_halign(fa_center);
-draw_set_valign(fa_middle);
-
-if (is_hovered)
-{
-    draw_set_color(c_white);
-}
-else
-{
-    draw_set_color(c_black);
-}
-
-draw_text(
-    button_x + button_width / 2,
-    button_y + button_height / 2,
-    "CONTINUE"
-);
-
-// Restore default text alignment
-draw_set_halign(fa_left);
-draw_set_valign(fa_top);
+// Draw through the shared renderer
+draw_ui_button(button_ui_state);

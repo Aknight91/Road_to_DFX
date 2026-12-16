@@ -1,9 +1,8 @@
-/// @description Initialize the Continue button
+
+/// @description Initialize the shared Continue button
 
 // Reference to the main game controller
 controller = noone;
-
-// Button position and dimensions (GUI coordinates)
 
 // Get the Continue button's layout region
 var _region = get_ui_regions().continue_button;
@@ -14,6 +13,21 @@ button_y = _region.y;
 button_width = _region.width;
 button_height = _region.height;
 
+// Create shared button state
+button_ui_state = ui_button_create(
+    "continue",
+    "CONTINUE",
+    {
+        x: button_x,
+        y: button_y,
+        width: button_width,
+        height: button_height
+    },
+    UIButtonStyle.PRIMARY,
+    true,
+    undefined,
+    UIButtonTextMode.CENTER
+);
 
-// Mouse hover state
+// Legacy hover reference
 is_hovered = false;

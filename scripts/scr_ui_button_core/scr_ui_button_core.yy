@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_ui_button_core",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_ui_button_core",
+  "parent":{
+    "name":"Shared_UI",
+    "path":"folders/03_User_Interface/Shared_UI.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

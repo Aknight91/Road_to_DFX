@@ -1,23 +1,57 @@
 
-/// @description Initialize reusable choice button
+/// @description Initialize reusable gameplay choice button
 
-// Reference to the game controller
+
+// --------------------------------------------------
+// GAME CONTROLLER
+// --------------------------------------------------
+
 controller = noone;
 
-// Index of the choice represented by this button
-choice_index = -1;
 
-// Display text provided by the game controller
+// --------------------------------------------------
+// CHOICE IDENTIFICATION
+// --------------------------------------------------
+
+choice_index = -1;
 choice_label = "";
 
 
-// Button position in GUI coordinates
+// --------------------------------------------------
+// BUTTON GEOMETRY
+// --------------------------------------------------
+
 button_x = 370;
 button_y = 260;
 
-// Button dimensions
 button_width = 550;
 button_height = 30;
 
-// Mouse interaction state
+
+// --------------------------------------------------
+// BUTTON PRESENTATION
+// --------------------------------------------------
+
+button_style = UIButtonStyle.STANDARD;
+
 is_hovered = false;
+
+
+// --------------------------------------------------
+// SHARED BUTTON DEFINITION
+// --------------------------------------------------
+
+button_ui_state = ui_button_create(
+    "gameplay_choice",
+    choice_label,
+    {
+        x: button_x,
+        y: button_y,
+        width: button_width,
+        height: button_height
+    },
+    button_style,
+    true,
+    undefined,
+    UIButtonTextMode.WRAPPED
+);
