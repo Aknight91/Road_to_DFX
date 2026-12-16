@@ -14,6 +14,32 @@ display_set_gui_size(960, 540);
 // Start at the title screen before beginning a campaign
 screen_manager = new ScreenManager(ScreenId.TITLE);	
 
+ // --------------------------------------------------
+ // TITLE MENU BUTTON STATE
+ // --------------------------------------------------
+
+var _title_layout = get_title_screen_layout(spr_title_screen);
+
+title_new_game_button = ui_button_create(
+    "title_new_game",
+    "NEW GAME",
+    _title_layout.buttons.new_game,
+    UIButtonStyle.STANDARD,
+    true,
+    undefined,
+    UIButtonTextMode.CENTER
+);
+
+title_load_game_button = ui_button_create(
+    "title_load_game",
+    "LOAD GAME",
+    _title_layout.buttons.load_game,
+    UIButtonStyle.STANDARD,
+    false,
+    undefined,
+    UIButtonTextMode.CENTER
+);
+
 // --------------------------------------------------
 // CAMPAIGN SETUP SELECTION
 // --------------------------------------------------

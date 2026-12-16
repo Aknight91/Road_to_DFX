@@ -187,6 +187,7 @@ if (_screen_at_step_start == ScreenId.DRC_HUNT
 }
 
 
+
 // --------------------------------------------------
 // TITLE SCREEN INPUT
 // --------------------------------------------------
@@ -195,25 +196,42 @@ if (screen_manager.can_receive_input(ScreenId.TITLE))
 {
     var _layout = get_title_screen_layout(spr_title_screen);
 
-    var _new_game_button = _layout.buttons.new_game;
+    // Keep button bounds synchronized with the layout.
+    ui_button_set_bounds(
+        title_new_game_button,
+        _layout.buttons.new_game
+    );
+
+    ui_button_set_bounds(
+        title_load_game_button,
+        _layout.buttons.load_game
+    );
 
     // Get mouse position in GUI coordinates.
     var _mouse_x = device_mouse_x_to_gui(0);
     var _mouse_y = device_mouse_y_to_gui(0);
 
-    // Detect New Game clicks only.
-    var _new_game_clicked =
+    // Update shared New Game button state.
+    var _new_game_clicked = ui_button_update_state(
+        title_new_game_button,
+        true,
+        _mouse_x,
+        _mouse_y,
+        mouse_check_button(mb_left),
         mouse_check_button_pressed(mb_left)
-        && point_in_rectangle(
-            _mouse_x,
-            _mouse_y,
-            _new_game_button.x,
-            _new_game_button.y,
-            _new_game_button.x + _new_game_button.width,
-            _new_game_button.y + _new_game_button.height
-        );
+    );
 
-    // Preserve keyboard navigation.
+    // Load Game remains disabled until save/load exists.
+    ui_button_update_state(
+        title_load_game_button,
+        true,
+        _mouse_x,
+        _mouse_y,
+        mouse_check_button(mb_left),
+        mouse_check_button_pressed(mb_left)
+    );
+
+    // Navigate to Campaign Setup.
     if (_new_game_clicked || keyboard_check_pressed(vk_enter))
     {
         selected_campaign_difficulty = CampaignDifficulty.NONE;
@@ -221,6 +239,7 @@ if (screen_manager.can_receive_input(ScreenId.TITLE))
         screen_manager.navigate_to(ScreenId.CAMPAIGN_SETUP);
     }
 }
+
 
 // --------------------------------------------------
 // CAMPAIGN SETUP INPUT

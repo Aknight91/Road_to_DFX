@@ -15,9 +15,9 @@ function draw_primary_screen(_screen_id, _game)
 
         case ScreenId.TITLE:
 
-            draw_title_screen();
+		    draw_title_screen(_game);
 
-            break;
+		    break;
 
 
         // ----------------------------------------------
