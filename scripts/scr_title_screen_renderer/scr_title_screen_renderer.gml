@@ -1,140 +1,155 @@
-
 /// @description Render the Road to DFX title screen
+
+
+// --------------------------------------------------
+// REUSABLE TITLE MENU BUTTON DRAWING
+// --------------------------------------------------
+
+function draw_title_menu_button(
+    _bounds,
+    _label,
+    _enabled,
+    _mouse_x,
+    _mouse_y
+)
+{
+    // Disabled buttons cannot be hovered.
+    var _hovered = false;
+
+    if (_enabled)
+    {
+        _hovered = point_in_rectangle(
+            _mouse_x,
+            _mouse_y,
+            _bounds.x,
+            _bounds.y,
+            _bounds.x + _bounds.width,
+            _bounds.y + _bounds.height
+        );
+    }
+
+    // Current temporary button appearance.
+    // Visual styles will be separated later.
+
+    var _fill_color;
+    var _text_color;
+
+    if (!_enabled)
+    {
+        _fill_color = make_color_rgb(155, 155, 155);
+        _text_color = make_color_rgb(90, 90, 90);
+    }
+    else if (_hovered)
+    {
+        _fill_color = make_color_rgb(180, 205, 245);
+        _text_color = c_black;
+    }
+    else
+    {
+        _fill_color = make_color_rgb(220, 220, 220);
+        _text_color = c_black;
+    }
+
+    // Button background.
+    draw_set_color(_fill_color);
+
+    draw_rectangle(
+        _bounds.x,
+        _bounds.y,
+        _bounds.x + _bounds.width,
+        _bounds.y + _bounds.height,
+        false
+    );
+
+    // Button border.
+    draw_set_color(c_black);
+
+    draw_rectangle(
+        _bounds.x,
+        _bounds.y,
+        _bounds.x + _bounds.width,
+        _bounds.y + _bounds.height,
+        true
+    );
+
+    // Center button text.
+    draw_set_color(_text_color);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+
+    draw_text(
+        _bounds.x + (_bounds.width * 0.5),
+        _bounds.y + (_bounds.height * 0.5),
+        _label
+    );
+
+    // Restore alignment.
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}
+
+
+// --------------------------------------------------
+// TITLE SCREEN
+// --------------------------------------------------
 
 function draw_title_screen()
 {
-    // --------------------------------------------------
-    // BACKGROUND
-    // --------------------------------------------------
-
-    draw_set_color(make_color_rgb(192, 192, 192));
-    draw_rectangle(0, 0, 960, 540, false);
-
+    var _layout = get_title_screen_layout(spr_title_screen);
 
     // --------------------------------------------------
-    // TITLE BAR
+    // BACKGROUND ARTWORK
     // --------------------------------------------------
 
-    draw_set_color(make_color_rgb(0, 0, 128));
-    draw_rectangle(20, 20, 940, 75, false);
+    var _background = _layout.background;
 
     draw_set_color(c_white);
-    draw_text(35, 35, "ROAD TO DFX");
+    draw_set_alpha(1);
+
+    draw_sprite_stretched(
+        spr_title_screen,
+        0,
+        _background.x,
+        _background.y,
+        _background.width,
+        _background.height
+    );
 
 
     // --------------------------------------------------
-    // GAME TITLE
+    // MENU BUTTONS
     // --------------------------------------------------
 
+    var _mouse_x = device_mouse_x_to_gui(0);
+    var _mouse_y = device_mouse_y_to_gui(0);
+
+    // Load Game - unavailable until save mechanics exist.
+    draw_title_menu_button(
+        _layout.buttons.load_game,
+        "LOAD GAME",
+        false,
+        _mouse_x,
+        _mouse_y
+    );
+
+    // New Game - functional.
+    draw_title_menu_button(
+        _layout.buttons.new_game,
+        "NEW GAME",
+        true,
+        _mouse_x,
+        _mouse_y
+    );
+
+
+    // Preserve the existing keyboard hint.
     draw_set_color(c_black);
-
-    draw_text(
-        370,
-        165,
-        "ROAD TO DFX"
-    );
-
-    draw_text(
-        370,
-        210,
-        "A PCB DESIGN ADVENTURE"
-    );
+    draw_text(370, 405, "Or press ENTER");
 
 
-    // --------------------------------------------------
-    // GAME DESCRIPTION
-    // --------------------------------------------------
-
-    draw_text(
-        300,
-        275,
-        "Design. Review. Survive the schedule."
-    );
-
-
-    // --------------------------------------------------
-    // DEVELOPMENT PLACEHOLDER
-    // --------------------------------------------------
-
-    // This will become the interactive title menu
-    // once screen navigation is connected.
-
-   
-
-// --------------------------------------------------
-// START NEW CAMPAIGN BUTTON
-// --------------------------------------------------
-
-	// Get shared button geometry
-	var _button = get_title_start_button_bounds();
-
-	// Get mouse position in GUI coordinates
-	var _mouse_x = device_mouse_x_to_gui(0);
-	var _mouse_y = device_mouse_y_to_gui(0);
-
-	// Determine whether the button is hovered
-	var _hovered = point_in_rectangle(
-	    _mouse_x,
-	    _mouse_y,
-	    _button.x,
-	    _button.y,
-	    _button.x + _button.width,
-	    _button.y + _button.height
-	);
-
-	// Draw button background
-	if (_hovered)
-	{
-	    draw_set_color(make_color_rgb(180, 205, 245));
-	}
-	else
-	{
-	    draw_set_color(make_color_rgb(220, 220, 220));
-	}
-
-	draw_rectangle(
-	    _button.x,
-	    _button.y,
-	    _button.x + _button.width,
-	    _button.y + _button.height,
-	    false
-	);
-
-	// Draw button border
-	draw_set_color(c_black);
-
-	draw_rectangle(
-	    _button.x,
-	    _button.y,
-	    _button.x + _button.width,
-	    _button.y + _button.height,
-	    true
-	);
-
-	// Draw button label
-	draw_text(
-	    _button.x + 20,
-	    _button.y + 14,
-	    "START NEW CAMPAIGN"
-	);
-
-	// Preserve keyboard navigation
-	draw_text(
-	    370,
-	    405,
-	    "Or press ENTER"
-	);
-
-
-
-
-    // --------------------------------------------------
-    // PROTOTYPE LABEL
-    // --------------------------------------------------
-
-    draw_text(
-        35,
-        475,
-        "ROAD TO DFX - PROTOTYPE"
-    );
+    // Restore drawing state.
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
 }

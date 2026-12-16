@@ -193,36 +193,33 @@ if (_screen_at_step_start == ScreenId.DRC_HUNT
 
 if (screen_manager.can_receive_input(ScreenId.TITLE))
 {
-    // Get shared Start button geometry
-    var _start_button = get_title_start_button_bounds();
+    var _layout = get_title_screen_layout(spr_title_screen);
 
-    // Get mouse position in GUI coordinates
+    var _new_game_button = _layout.buttons.new_game;
+
+    // Get mouse position in GUI coordinates.
     var _mouse_x = device_mouse_x_to_gui(0);
     var _mouse_y = device_mouse_y_to_gui(0);
 
-    // Detect mouse click inside the Start button
-    var _start_clicked =
+    // Detect New Game clicks only.
+    var _new_game_clicked =
         mouse_check_button_pressed(mb_left)
         && point_in_rectangle(
             _mouse_x,
             _mouse_y,
-            _start_button.x,
-            _start_button.y,
-            _start_button.x + _start_button.width,
-            _start_button.y + _start_button.height
+            _new_game_button.x,
+            _new_game_button.y,
+            _new_game_button.x + _new_game_button.width,
+            _new_game_button.y + _new_game_button.height
         );
 
-    // Support both mouse and keyboard navigation
-   
-	if (_start_clicked
-	|| keyboard_check_pressed(vk_enter))
-	{
-	    // Each new setup begins without a selected difficulty
-	    selected_campaign_difficulty = CampaignDifficulty.NONE;
+    // Preserve keyboard navigation.
+    if (_new_game_clicked || keyboard_check_pressed(vk_enter))
+    {
+        selected_campaign_difficulty = CampaignDifficulty.NONE;
 
-	    screen_manager.navigate_to(ScreenId.CAMPAIGN_SETUP);
-	}
-
+        screen_manager.navigate_to(ScreenId.CAMPAIGN_SETUP);
+    }
 }
 
 // --------------------------------------------------

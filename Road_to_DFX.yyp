@@ -109,6 +109,7 @@
     {"id":{"name":"scr_water_cooler_session","path":"scripts/scr_water_cooler_session/scr_water_cooler_session.yy",},},
     {"id":{"name":"scr_water_cooler_state","path":"scripts/scr_water_cooler_state/scr_water_cooler_state.yy",},},
     {"id":{"name":"Script33","path":"scripts/Script33/Script33.yy",},},
+    {"id":{"name":"spr_title_screen","path":"sprites/spr_title_screen/spr_title_screen.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
