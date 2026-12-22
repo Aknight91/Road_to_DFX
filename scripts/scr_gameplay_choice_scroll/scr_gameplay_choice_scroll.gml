@@ -1,31 +1,62 @@
-/// @description Scroll management and clipping for gameplay decision choices
-/// Step 67C - UI subsystem; no obj_game state or input handlers.
 
-// One shared scroll state for the currently presented event.
-// A different event struct automatically resets the scroll offset.
+/// @description Gameplay choice scrolling adapter
+/// Uses the shared UI scroll-view core.
+
+// --------------------------------------------------
+// GET GAMEPLAY CHOICE SCROLL STATE
+// --------------------------------------------------
+
 function gameplay_choice_scroll_state(_event)
 {
-    static _state = {
-        event_ref: undefined,
-        offset: 0
+    static _state = undefined;
+
+    var _region = get_ui_regions(_event).choices;
+
+    var _scrollbar_region = {
+        x: _region.x + _region.width + 3,
+        y: _region.y,
+        width: 7,
+        height: _region.height
     };
 
+    // Create the shared scroll view once.
+    if (!is_struct(_state))
+    {
+        _state = ui_scroll_view_create(
+            "gameplay_choices",
+            _region,
+            0,
+            44,
+            _scrollbar_region
+        );
+
+        _state.event_ref = undefined;
+    }
+
+    // A new event starts at the top of its choices.
     if (_state.event_ref != _event)
     {
         _state.event_ref = _event;
         _state.offset = 0;
+        _state.dragging = false;
+        _state.grab_offset = 0;
     }
 
     return _state;
 }
 
-// Calculate content height from the already-verified Flex Panel layout.
+
+// --------------------------------------------------
+// CALCULATE GAMEPLAY CHOICE CONTENT
+// --------------------------------------------------
+
 function gameplay_choice_scroll_metrics(_event)
 {
     var _region = get_ui_regions(_event).choices;
     var _content_height = 0;
 
-    if (is_struct(_event) && is_array(_event.choices)
+    if (is_struct(_event)
+    && is_array(_event.choices)
     && array_length(_event.choices) > 0)
     {
         var _layout = calculate_choice_layout_flex(
@@ -34,113 +65,114 @@ function gameplay_choice_scroll_metrics(_event)
         );
 
         var _buttons = _layout.buttons;
-        var _last = _buttons[array_length(_buttons) - 1];
-        _content_height = (_last.y + _last.height) - _region.y;
+
+        var _last = _buttons[
+            array_length(_buttons) - 1
+        ];
+
+        _content_height =
+            (_last.y + _last.height) - _region.y;
     }
+
+    var _state = gameplay_choice_scroll_state(_event);
+
+    var _scrollbar_region = {
+        x: _region.x + _region.width + 3,
+        y: _region.y,
+        width: 7,
+        height: _region.height
+    };
+
+    ui_scroll_view_set_content(
+        _state,
+        _region,
+        _content_height,
+        _scrollbar_region
+    );
 
     return {
         region: _region,
         content_height: _content_height,
-        max_offset: max(0, _content_height - _region.height)
+        max_offset: ui_scroll_view_max_offset(_state)
     };
 }
 
-// Run once per Step, using choice button 0 as the input coordinator.
-// Only handles the wheel while the mouse is over the choice viewport.
+
+// --------------------------------------------------
+// UPDATE GAMEPLAY CHOICE SCROLLING
+// --------------------------------------------------
+
 function gameplay_choice_scroll_update(_event)
 {
     var _state = gameplay_choice_scroll_state(_event);
-    var _metrics = gameplay_choice_scroll_metrics(_event);
-    var _region = _metrics.region;
 
-    _state.offset = clamp(_state.offset, 0, _metrics.max_offset);
+    // Refresh content measurements before processing input.
+    gameplay_choice_scroll_metrics(_event);
 
-    if (_metrics.max_offset <= 0)
-    {
-        _state.offset = 0;
-        return;
-    }
-
-    var _mx = device_mouse_x_to_gui(0);
-    var _my = device_mouse_y_to_gui(0);
-
-    if (point_in_rectangle(
-        _mx, _my,
-        _region.x, _region.y,
-        _region.x + _region.width,
-        _region.y + _region.height
-    ))
-    {
-        if (mouse_wheel_down())
-        {
-            _state.offset = min(
-                _metrics.max_offset,
-                _state.offset + 44
-            );
-        }
-        else if (mouse_wheel_up())
-        {
-            _state.offset = max(0, _state.offset - 44);
-        }
-    }
+    ui_scroll_view_update(
+        _state,
+        true
+    );
 }
 
-// Preserve the verified choice-button clipping interface.
-// The shared utility now owns the actual GUI-to-window conversion.
+
+// --------------------------------------------------
+// PRESERVE EXISTING CLIPPING INTERFACE
+// --------------------------------------------------
+
 function gameplay_choice_begin_clip(_region)
 {
     return ui_clip_begin(_region);
 }
+
 
 function gameplay_choice_end_clip(_previous)
 {
     ui_clip_end(_previous);
 }
 
-// A small, non-interactive scrollbar beside the choices.
+
+// --------------------------------------------------
+// DRAW GAMEPLAY CHOICE SCROLLBAR
+// --------------------------------------------------
+
 function gameplay_choice_draw_scrollbar(_event)
 {
-    var _metrics = gameplay_choice_scroll_metrics(_event);
+    gameplay_choice_scroll_metrics(_event);
 
-    if (_metrics.max_offset <= 0)
+    var _state = gameplay_choice_scroll_state(_event);
+
+    var _bar = ui_scroll_view_get_scrollbar_layout(
+        _state
+    );
+
+    if (!_bar.visible)
     {
         return;
     }
 
-    var _state = gameplay_choice_scroll_state(_event);
-    var _region = _metrics.region;
-    var _track_x = _region.x + _region.width + 3;
-    var _track_y = _region.y;
-    var _track_w = 7;
-    var _track_h = _region.height;
-
-    var _thumb_h = max(
-        24,
-        floor(_track_h * _track_h / _metrics.content_height)
-    );
-    _thumb_h = min(_thumb_h, _track_h);
-
-    var _travel = _track_h - _thumb_h;
-    var _thumb_y = _track_y;
-
-    if (_metrics.max_offset > 0)
-    {
-        _thumb_y += round(
-            _travel * _state.offset / _metrics.max_offset
-        );
-    }
+    var _track = _bar.track;
+    var _thumb = _bar.thumb;
 
     draw_set_color(make_color_rgb(120, 120, 120));
+
     draw_rectangle(
-        _track_x, _track_y,
-        _track_x + _track_w, _track_y + _track_h,
+        _track.x,
+        _track.y,
+        _track.x + _track.width,
+        _track.y + _track.height,
         false
     );
 
     draw_set_color(make_color_rgb(25, 25, 110));
+
     draw_rectangle(
-        _track_x, _thumb_y,
-        _track_x + _track_w, _thumb_y + _thumb_h,
+        _thumb.x,
+        _thumb.y,
+        _thumb.x + _thumb.width,
+        _thumb.y + _thumb.height,
         false
     );
+
+    draw_set_color(c_white);
 }

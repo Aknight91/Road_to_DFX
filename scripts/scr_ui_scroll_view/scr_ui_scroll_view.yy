@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_ui_scroll_view",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_ui_scroll_view",
+  "parent":{
+    "name":"Gameplay_UI",
+    "path":"folders/03_User_Interface/Gameplay_UI.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

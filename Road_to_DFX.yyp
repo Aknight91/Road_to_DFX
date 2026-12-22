@@ -107,6 +107,7 @@
     {"id":{"name":"scr_ui_button_renderer","path":"scripts/scr_ui_button_renderer/scr_ui_button_renderer.yy",},},
     {"id":{"name":"scr_ui_clip","path":"scripts/scr_ui_clip/scr_ui_clip.yy",},},
     {"id":{"name":"scr_ui_regions","path":"scripts/scr_ui_regions/scr_ui_regions.yy",},},
+    {"id":{"name":"scr_ui_scroll_view","path":"scripts/scr_ui_scroll_view/scr_ui_scroll_view.yy",},},
     {"id":{"name":"scr_water_cooler_content","path":"scripts/scr_water_cooler_content/scr_water_cooler_content.yy",},},
     {"id":{"name":"scr_water_cooler_renderer","path":"scripts/scr_water_cooler_renderer/scr_water_cooler_renderer.yy",},},
     {"id":{"name":"scr_water_cooler_session","path":"scripts/scr_water_cooler_session/scr_water_cooler_session.yy",},},
