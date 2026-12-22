@@ -96,11 +96,12 @@ function draw_gameplay_screen(_game)
             };
 
             draw_campaign_summary(
-                get_campaign_outcome(),
-                game_message,
-                result_message,
-                _final_stats
-            );
+			    get_campaign_outcome(),
+			    game_message,
+			    result_message,
+			    _final_stats,
+			    campaign_summary_scroll_data.view
+			);
         }
 
 

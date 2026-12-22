@@ -1,70 +1,71 @@
-/// @description Isolated UI input/state for final campaign outcomes
-/// No campaign resources or rules are changed by this module.
+/// @description Campaign Summary layout and shared scroll-view adapter
+/// Scroll behavior is owned by scr_ui_scroll_view.
 
-function campaign_summary_scroll_state()
-{
-    static _state = {
-        active: false,
-        outcome: CampaignOutcome.NONE,
-        message: "",
-        offset: 0,
-        dragging: false,
-        grab_offset: 0
-    };
 
-    return _state;
-}
+// --------------------------------------------------
+// CAMPAIGN SUMMARY CONTENT METRICS
+// --------------------------------------------------
 
-// Reuse the same text measurements and scrollbar geometry
-// already used by ordinary decision results.
-function campaign_summary_scroll_metrics(_message, _offset)
+function campaign_summary_scroll_metrics(_message)
 {
     var _summary = get_ui_regions().campaign_summary;
     var _viewport = _summary.message;
-    var _text_height = 0;
+
+    var _content_height = 0;
 
     if (_message != "")
     {
-        _text_height = string_height_ext(
-            _message, -1, _viewport.width
+        _content_height = string_height_ext(
+            _message,
+            -1,
+            _viewport.width
         );
     }
 
-    var _layout = {
-        result_y: _viewport.y,
-        result_height: _text_height,
-        available_result_height: _viewport.height,
-        overflow: _text_height > _viewport.height
+    var _scrollbar_region = {
+        x: _summary.scrollbar.x,
+        y: _viewport.y,
+        width: _summary.scrollbar.width,
+        height: _viewport.height
     };
-
-    var _bar = calculate_result_scrollbar_layout(
-        _layout, _summary.scrollbar, _offset
-    );
 
     return {
         viewport: _viewport,
-        scrollbar: _bar
+        content_height: _content_height,
+        scrollbar: _scrollbar_region
     };
 }
 
-// Call once per Step from the existing screen input dispatcher.
-// The controller only delegates; UI state remains here.
-function campaign_summary_scroll_update(_game, _screen_at_step_start)
-{
-    var _state = campaign_summary_scroll_state();
 
-    // Reset between campaigns, including campaign restarts.
+// --------------------------------------------------
+// CAMPAIGN SUMMARY SCROLL UPDATE
+// --------------------------------------------------
+
+function campaign_summary_scroll_update(
+    _game,
+    _screen_at_step_start
+)
+{
+    var _state = _game.campaign_summary_scroll_data;
+    var _view = _state.view;
+
+    // Reset lifecycle state between campaigns.
     if (_game.get_campaign_phase() != CampaignPhase.FINISHED)
     {
         _state.active = false;
-        _state.dragging = false;
+
+        ui_scroll_view_update(
+            _view,
+            false
+        );
+
         return;
     }
 
     var _outcome = _game.get_campaign_outcome();
     var _message = _game.result_message;
 
-    // A new outcome/result starts at the top of the message.
+    // A new outcome or message starts at the top.
     if (!_state.active
     || _state.outcome != _outcome
     || _state.message != _message)
@@ -72,91 +73,37 @@ function campaign_summary_scroll_update(_game, _screen_at_step_start)
         _state.active = true;
         _state.outcome = _outcome;
         _state.message = _message;
-        _state.offset = 0;
-        _state.dragging = false;
-        _state.grab_offset = 0;
+
+        _view.offset = 0;
+        _view.dragging = false;
+        _view.grab_offset = 0;
     }
 
-    // No input while another screen or an overlay owns input.
-    if (_screen_at_step_start != ScreenId.GAMEPLAY
-    || !_game.screen_manager.can_receive_input(ScreenId.GAMEPLAY))
-    {
-        _state.dragging = false;
-        return;
-    }
-
+    // Measure the current summary content.
     var _metrics = campaign_summary_scroll_metrics(
-        _message, _state.offset
+        _message
     );
-    var _bar = _metrics.scrollbar;
-    var _viewport = _metrics.viewport;
 
-    _state.offset = clamp(_state.offset, 0, _bar.max_scroll);
+    // Synchronize the shared scroll view.
+    ui_scroll_view_set_content(
+        _view,
+        _metrics.viewport,
+        _metrics.content_height,
+        _metrics.scrollbar
+    );
 
-    if (!_bar.visible)
-    {
-        _state.dragging = false;
-        return;
-    }
+    // Only process input when gameplay owns the screen.
+    var _input_allowed = (
+        _screen_at_step_start == ScreenId.GAMEPLAY
+        && _game.screen_manager.can_receive_input(
+            ScreenId.GAMEPLAY
+        )
+    );
 
-    var _mx = device_mouse_x_to_gui(0);
-    var _my = device_mouse_y_to_gui(0);
-
-    if (point_in_rectangle(
-        _mx, _my,
-        _viewport.x, _viewport.y,
-        _viewport.x + _viewport.width,
-        _viewport.y + _viewport.height
-    ))
-    {
-        if (mouse_wheel_down())
-        {
-            _state.offset += 24;
-        }
-        else if (mouse_wheel_up())
-        {
-            _state.offset -= 24;
-        }
-    }
-
-    // Optional thumb drag uses the existing result scrollbar.
-    var _thumb = _bar.thumb;
-    var _track = _bar.track;
-
-    if (mouse_check_button_pressed(mb_left)
-    && point_in_rectangle(
-        _mx, _my,
-        _thumb.x, _thumb.y,
-        _thumb.x + _thumb.width,
-        _thumb.y + _thumb.height
-    ))
-    {
-        _state.dragging = true;
-        _state.grab_offset = _my - _thumb.y;
-    }
-
-    if (_state.dragging)
-    {
-        if (mouse_check_button(mb_left))
-        {
-            var _new_y = clamp(
-                _my - _state.grab_offset,
-                _track.y,
-                _track.y + _bar.thumb_travel
-            );
-
-            if (_bar.thumb_travel > 0)
-            {
-                _state.offset = (
-                    (_new_y - _track.y) / _bar.thumb_travel
-                ) * _bar.max_scroll;
-            }
-        }
-        else
-        {
-            _state.dragging = false;
-        }
-    }
-
-    _state.offset = clamp(_state.offset, 0, _bar.max_scroll);
+    // The shared core owns wheel input, dragging,
+    // offset limits, and scrollbar behavior.
+    ui_scroll_view_update(
+        _view,
+        _input_allowed
+    );
 }

@@ -1671,6 +1671,37 @@ result_scroll_view = ui_scroll_view_create(
     _initial_result_scrollbar
 );
 
+// --------------------------------------------------
+// SHARED CAMPAIGN SUMMARY SCROLL VIEW
+// --------------------------------------------------
+
+var _initial_summary_regions = get_ui_regions();
+var _initial_summary_region =
+    _initial_summary_regions.campaign_summary.message;
+
+var _initial_summary_scrollbar = {
+    x: _initial_summary_regions.campaign_summary.scrollbar.x,
+    y: _initial_summary_region.y,
+    width: _initial_summary_regions.campaign_summary.scrollbar.width,
+    height: _initial_summary_region.height
+};
+
+// Lifecycle information belongs to this controller.
+// Actual scrolling state belongs to the shared view.
+campaign_summary_scroll_data = {
+    active: false,
+    outcome: CampaignOutcome.NONE,
+    message: "",
+
+    view: ui_scroll_view_create(
+        "campaign_summary",
+        _initial_summary_region,
+        0,
+        24,
+        _initial_summary_scrollbar
+    )
+};
+
 /// @description Reset decision result scrolling state
 
 reset_result_scroll_state = function()

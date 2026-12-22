@@ -6,7 +6,8 @@ function draw_campaign_summary(
     _outcome,
     _game_message,
     _result_message,
-    _stats
+    _stats,
+    _scroll_view
 )
 {
     if (_outcome == CampaignOutcome.NONE)
@@ -14,7 +15,6 @@ function draw_campaign_summary(
         return;
     }
 
-    // Keep the original function signature for existing callers.
     // The lower-left project-status HUD already renders _stats.
     var _summary = get_ui_regions().campaign_summary;
     var _heading = _game_message;
@@ -47,20 +47,19 @@ function draw_campaign_summary(
 
     ui_clip_end(_previous);
 
-    // Display the full message via the existing clipped-result
-    // renderer, with independent final-outcome scroll state.
-    var _scroll = campaign_summary_scroll_state();
-    var _metrics = campaign_summary_scroll_metrics(
-        _result_message, _scroll.offset
-    );
-
+    // Draw the full message using the existing clipped renderer.
     draw_clipped_result_text(
         _result_message,
         _summary.message,
         _summary.message.y,
-        _scroll.offset
+        _scroll_view.offset
     );
 
-    draw_result_scrollbar_ui(_metrics.scrollbar);
+    // Use the shared scroll core for scrollbar geometry.
+    var _scrollbar =
+        ui_scroll_view_get_scrollbar_layout(_scroll_view);
+
+    draw_result_scrollbar_ui(_scrollbar);
+
     draw_set_color(c_white);
 }
