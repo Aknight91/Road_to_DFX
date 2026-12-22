@@ -1615,25 +1615,39 @@ initialize_campaign_messages = function()
 };
 
 
-/// @description Reset decision result scrolling state
+// --------------------------------------------------
+// SHARED DECISION RESULTS SCROLL VIEW
+// --------------------------------------------------
 
-// --------------------------------------------------
-// RESULT SCROLLING INITIALIZATION
-// --------------------------------------------------
+var _initial_result_regions = get_ui_regions();
+var _initial_result_region = _initial_result_regions.results;
+
+var _initial_result_scrollbar = {
+    x: _initial_result_regions.result_scrollbar.x,
+    y: _initial_result_region.y,
+    width: _initial_result_regions.result_scrollbar.width,
+    height: _initial_result_region.height
+};
+
+result_scroll_view = ui_scroll_view_create(
+    "decision_results",
+    _initial_result_region,
+    0,
+    24,
+    _initial_result_scrollbar
+);
+
+/// @description Reset decision result scrolling state
 
 reset_result_scroll_state = function()
 {
-    // Reset the visible position of result text
-    result_scroll_offset = 0;
-
-    // Cancel any active scrollbar dragging
-    result_scroll_dragging = false;
-
-    // Clear the previous mouse grab position
-    result_scroll_grab_offset = 0;
+    if (is_struct(result_scroll_view))
+    {
+        result_scroll_view.offset = 0;
+        result_scroll_view.dragging = false;
+        result_scroll_view.grab_offset = 0;
+    }
 };
-
-
 
  // --------------------------------------------------
  // CAMPAIGN CALENDAR INITIALIZATION
@@ -2126,7 +2140,7 @@ if (is_struct(active_encounter))
          }
 		 
 		// Start each new decision result at the top
-		result_scroll_offset = 0;
+		reset_result_scroll_state();
 
      }
      else

@@ -76,7 +76,7 @@ function draw_gameplay_screen(_game)
                 draw_gameplay_review_panel(
                     game_message,
                     result_message,
-                    result_scroll_offset
+                    result_scroll_view.offset
                 );
             }
         }

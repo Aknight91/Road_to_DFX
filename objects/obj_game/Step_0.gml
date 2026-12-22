@@ -695,149 +695,67 @@ if (get_campaign_phase() == CampaignPhase.CHOOSING)
 
 }
 
-
 // --------------------------------------------------
 // PART 1B: SCROLL DECISION RESULTS
 // --------------------------------------------------
 
+var _results_input_allowed = (
+    screen_manager.can_receive_input(ScreenId.GAMEPLAY)
+    && get_campaign_phase() == CampaignPhase.REVIEWING
+    && result_message != ""
+);
 
-/// --------------------------------------------------
-/// PART 1B: SCROLL DECISION RESULTS
-/// --------------------------------------------------
-
-if (screen_manager.can_receive_input(ScreenId.GAMEPLAY)
-&& get_campaign_phase() == CampaignPhase.REVIEWING
-&& result_message != "")
+if (_results_input_allowed)
 {
-    // Get shared results region
+    // Get the shared results region.
     var _regions = get_ui_regions();
     var _region = _regions.results;
 
-    // Calculate result text layout
+    // Measure the result text using the existing layout.
     var _layout = calculate_result_layout(
         game_message,
         result_message,
         _region
     );
 
-    // Get mouse coordinates in GUI space
-    var _mouse_x = device_mouse_x_to_gui(0);
-    var _mouse_y = device_mouse_y_to_gui(0);
+    // The scroll viewport begins below the result heading.
+    var _viewport = {
+        x: _region.x,
+        y: _layout.result_y,
+        width: _region.width,
+        height: _layout.available_result_height
+    };
 
-    // Check whether mouse is over the results
-    var _mouse_over_results = point_in_rectangle(
-        _mouse_x,
-        _mouse_y,
-        _region.x,
-        _layout.result_y,
-        _region.x + _region.width,
-        _region.y + _region.height
+    // Match the existing scrollbar track geometry.
+    var _scrollbar_region = {
+        x: _regions.result_scrollbar.x,
+        y: _layout.result_y,
+        width: _regions.result_scrollbar.width,
+        height: _layout.available_result_height
+    };
+
+    // Update the shared scroll view's content and geometry.
+    ui_scroll_view_set_content(
+        result_scroll_view,
+        _viewport,
+        _layout.result_height,
+        _scrollbar_region
     );
 
-    // --------------------------------------------------
-    // MOUSE WHEEL SCROLLING
-    // --------------------------------------------------
-
-    if (_mouse_over_results)
-    {
-        if (mouse_wheel_down())
-        {
-            result_scroll_offset += 24;
-        }
-        else if (mouse_wheel_up())
-        {
-            result_scroll_offset -= 24;
-        }
-    }
-
-    // --------------------------------------------------
-    // CALCULATE SHARED SCROLLBAR GEOMETRY
-    // --------------------------------------------------
-
-    var _scrollbar = calculate_result_scrollbar_layout(
-        _layout,
-        _regions.result_scrollbar,
-        result_scroll_offset
-    );
-
-    var _max_scroll = _scrollbar.max_scroll;
-
-    // --------------------------------------------------
-    // DRAG RESULT SCROLLBAR
-    // --------------------------------------------------
-
-    if (_scrollbar.visible)
-    {
-        // Retrieve shared scrollbar geometry
-        var _track = _scrollbar.track;
-        var _thumb = _scrollbar.thumb;
-        var _thumb_travel = _scrollbar.thumb_travel;
-
-        // Start dragging when clicking the thumb
-        if (mouse_check_button_pressed(mb_left)
-        && point_in_rectangle(
-            _mouse_x,
-            _mouse_y,
-            _thumb.x,
-            _thumb.y,
-            _thumb.x + _thumb.width,
-            _thumb.y + _thumb.height
-        ))
-        {
-            result_scroll_dragging = true;
-
-            // Record where the thumb was grabbed
-            result_scroll_grab_offset = _mouse_y - _thumb.y;
-        }
-
-        // Update scrollbar while dragging
-        if (result_scroll_dragging)
-        {
-            if (mouse_check_button(mb_left))
-            {
-                var _new_thumb_y = clamp(
-                    _mouse_y - result_scroll_grab_offset,
-                    _track.y,
-                    _track.y + _thumb_travel
-                );
-
-                if (_thumb_travel > 0)
-                {
-                    result_scroll_offset =
-                        ((_new_thumb_y - _track.y) / _thumb_travel)
-                        * _max_scroll;
-                }
-            }
-            else
-            {
-                // Stop dragging on mouse release
-                result_scroll_dragging = false;
-            }
-        }
-    }
-    else
-    {
-        // No scrollbar needed
-        result_scroll_dragging = false;
-    }
-
-    // --------------------------------------------------
-    // CLAMP SCROLL POSITION
-    // --------------------------------------------------
-
-    result_scroll_offset = clamp(
-        result_scroll_offset,
-        0,
-        _max_scroll
+    // Process wheel input and scrollbar dragging.
+    ui_scroll_view_update(
+        result_scroll_view,
+        true
     );
 }
 else
 {
-    // Cancel dragging when gameplay loses input
-    result_scroll_dragging = false;
+    // Cancel active dragging when results lose input.
+    ui_scroll_view_update(
+        result_scroll_view,
+        false
+    );
 }
-
-
 
 // --------------------------------------------------
 // PART 2: ADVANCE TO THE NEXT EVENT
