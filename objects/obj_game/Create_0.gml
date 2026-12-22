@@ -57,12 +57,35 @@ selected_campaign_difficulty = CampaignDifficulty.NONE;
 campaign_cursor_x = 475;
 campaign_cursor_y = 250;
 
+// Check whether the custom cursor is over Reply.
+campaign_reply_hovered = point_in_rectangle(
+campaign_cursor_x,
+campaign_cursor_y,
+campaign_reply_bounds.left,
+campaign_reply_bounds.top,
+campaign_reply_bounds.right,
+campaign_reply_bounds.bottom
+);
+
 campaign_monitor_bounds = {
     left: 187,
     top: 53,
     right: 762,
     bottom: 448
 };
+
+// --------------------------------------------------
+// CAMPAIGN SETUP - REPLY BUTTON
+// --------------------------------------------------
+
+campaign_reply_bounds = {
+    left: 300,
+    top: 102,
+    right: 385,
+    bottom: 153
+};
+
+campaign_reply_hovered = false;
 // --------------------------------------------------
 // EVENT LIBRARY INITIALIZATION
 // --------------------------------------------------

@@ -29,10 +29,21 @@ if (_screen_at_step_start == ScreenId.CAMPAIGN_SETUP)
         campaign_monitor_bounds.top,
         campaign_monitor_bounds.bottom
     );
+
+    // Check whether the custom cursor is over Reply.
+    campaign_reply_hovered = point_in_rectangle(
+        campaign_cursor_x,
+        campaign_cursor_y,
+        campaign_reply_bounds.left,
+        campaign_reply_bounds.top,
+        campaign_reply_bounds.right,
+        campaign_reply_bounds.bottom
+    );
 }
 else
 {
     window_set_cursor(cr_default);
+    campaign_reply_hovered = false;
 }
 // Capture the overlay active before input is processed.
 // Prevents one click from affecting multiple overlay states.
