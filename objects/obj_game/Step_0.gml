@@ -274,121 +274,92 @@ if (screen_manager.can_receive_input(ScreenId.TITLE))
     }
 }
 
-
 // --------------------------------------------------
-// CAMPAIGN SETUP INPUT
+// CAMPAIGN SETUP - OUTLOOK EXPRESS INTERACTION
 // --------------------------------------------------
-
-// Allow returning to the title screen without
-// starting or modifying a campaign.
-
-if (screen_manager.can_receive_input(ScreenId.CAMPAIGN_SETUP))
-{
-    // Get shared Back button geometry
-    var _back_button = get_campaign_setup_back_button_bounds();
-
-    // Get mouse position in GUI coordinates
-    var _mouse_x = device_mouse_x_to_gui(0);
-    var _mouse_y = device_mouse_y_to_gui(0);
-
-    // Detect a mouse click inside the button
-    var _back_clicked =
-        mouse_check_button_pressed(mb_left)
-        && point_in_rectangle(
-            _mouse_x,
-            _mouse_y,
-            _back_button.x,
-            _back_button.y,
-            _back_button.x + _back_button.width,
-            _back_button.y + _back_button.height
-        );
-
-    // Support mouse and keyboard navigation
-    if (_back_clicked
-    || keyboard_check_pressed(vk_escape))
-    {
-        screen_manager.navigate_to(ScreenId.TITLE);
-    }
-}
-
-// --------------------------------------------------
-// CAMPAIGN DIFFICULTY SELECTION
-// --------------------------------------------------
-
-
-if (_screen_at_step_start == ScreenId.CAMPAIGN_SETUP
-&& screen_manager.can_receive_input(ScreenId.CAMPAIGN_SETUP)
-&& mouse_check_button_pressed(mb_left))
-
-{
-    // Get mouse position in GUI coordinates
-    var _mouse_x = device_mouse_x_to_gui(0);
-    var _mouse_y = device_mouse_y_to_gui(0);
-
-    // Get the shared difficulty button layout
-    var _options = get_campaign_setup_difficulty_options();
-
-    // Check each difficulty button
-    for (var _i = 0; _i < array_length(_options); _i++)
-    {
-        var _option = _options[_i];
-
-        if (point_in_rectangle(
-            _mouse_x,
-            _mouse_y,
-            _option.x,
-            _option.y,
-            _option.x + _option.width,
-            _option.y + _option.height
-        ))
-        {
-            // Store the player's explicit selection
-            selected_campaign_difficulty = _option.difficulty;
-
-            // Only one difficulty can be selected
-            break;
-        }
-    }
-}
-
-// --------------------------------------------------
-// BEGIN CAMPAIGN INPUT
-// --------------------------------------------------
-
-// Only accept input if Campaign Setup was active
-// at the beginning of this Step Event.
 
 if (_screen_at_step_start == ScreenId.CAMPAIGN_SETUP
 && screen_manager.can_receive_input(ScreenId.CAMPAIGN_SETUP))
 {
-    // A difficulty must be explicitly selected
-    if (selected_campaign_difficulty != CampaignDifficulty.NONE)
+    var _mouse_x = device_mouse_x_to_gui(0);
+    var _mouse_y = device_mouse_y_to_gui(0);
+
+    var _mouse_pressed = mouse_check_button_pressed(mb_left);
+
+    // --------------------------------------------------
+    // ESCAPE - RETURN TO TITLE
+    // --------------------------------------------------
+
+    if (keyboard_check_pressed(vk_escape))
     {
-        // Get shared Begin button geometry
-        var _begin_button = get_campaign_setup_begin_button_bounds();
+        campaign_reply_open = false;
+        selected_campaign_difficulty = CampaignDifficulty.NONE;
 
-        // Get mouse position in GUI coordinates
-        var _mouse_x = device_mouse_x_to_gui(0);
-        var _mouse_y = device_mouse_y_to_gui(0);
+        screen_manager.navigate_to(ScreenId.TITLE);
+    }
 
-        // Detect click inside Begin Campaign button
-        if (mouse_check_button_pressed(mb_left)
-        && point_in_rectangle(
+    // --------------------------------------------------
+    // REPLY BUTTON
+    // --------------------------------------------------
+
+    else if (!campaign_reply_open
+    && _mouse_pressed
+    && point_in_rectangle(
+        campaign_cursor_x,
+        campaign_cursor_y,
+        campaign_reply_bounds.left,
+        campaign_reply_bounds.top,
+        campaign_reply_bounds.right,
+        campaign_reply_bounds.bottom
+    ))
+    {
+        campaign_reply_open = true;
+
+        mouse_clear(mb_left);
+    }
+
+    // --------------------------------------------------
+    // PLAYER RESPONSE SELECTION
+    // --------------------------------------------------
+
+    else if (campaign_reply_open)
+    {
+        var _selected_response = ui_button_update_group(
+            campaign_response_buttons,
+            true,
             _mouse_x,
             _mouse_y,
-            _begin_button.x,
-            _begin_button.y,
-            _begin_button.x + _begin_button.width,
-            _begin_button.y + _begin_button.height
-        ))
+            mouse_check_button(mb_left),
+            _mouse_pressed
+        );
+
+        if (is_struct(_selected_response))
         {
-            // Initialize and enter gameplay
+            // Resolve the selected response index.
+            for (
+                var _i = 0;
+                _i < array_length(campaign_response_buttons);
+                _i++
+            )
+            {
+                if (campaign_response_buttons[_i] == _selected_response)
+                {
+                    selected_campaign_difficulty =
+                        campaign_response_difficulties[_i];
+
+                    break;
+                }
+            }
+
+            // Consume the click before changing screens.
+            mouse_clear(mb_left);
+
+            // Start the campaign through the existing
+            // campaign initialization pipeline.
             start_campaign();
         }
     }
 }
-
-
 // --------------------------------------------------
 // PAUSE MENU - ESCAPE KEY INPUT
 // --------------------------------------------------

@@ -14,6 +14,23 @@ draw_primary_screen(
 );
 
 // --------------------------------------------------
+// CAMPAIGN SETUP - PLAYER RESPONSE BUTTONS
+// --------------------------------------------------
+
+if (screen_manager.get_current_screen() == ScreenId.CAMPAIGN_SETUP
+&& campaign_reply_open)
+{
+    for (
+        var _i = 0;
+        _i < array_length(campaign_response_buttons);
+        _i++
+    )
+    {
+        draw_ui_button(campaign_response_buttons[_i]);
+    }
+}
+
+// --------------------------------------------------
 // CAMPAIGN SETUP COMPUTER CURSOR
 // --------------------------------------------------
 

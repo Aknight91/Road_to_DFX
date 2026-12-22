@@ -57,16 +57,7 @@ selected_campaign_difficulty = CampaignDifficulty.NONE;
 campaign_cursor_x = 475;
 campaign_cursor_y = 250;
 
-// Check whether the custom cursor is over Reply.
-campaign_reply_hovered = point_in_rectangle(
-campaign_cursor_x,
-campaign_cursor_y,
-campaign_reply_bounds.left,
-campaign_reply_bounds.top,
-campaign_reply_bounds.right,
-campaign_reply_bounds.bottom
-);
-
+// Monitor boundaries used to constrain the custom cursor.
 campaign_monitor_bounds = {
     left: 187,
     top: 53,
@@ -79,13 +70,69 @@ campaign_monitor_bounds = {
 // --------------------------------------------------
 
 campaign_reply_bounds = {
-    left: 300,
+    left: 304,
     top: 102,
-    right: 385,
+    right: 390,
     bottom: 153
 };
 
+// Hover state is calculated during the Step Event,
+// after the cursor position has been updated.
 campaign_reply_hovered = false;
+
+// --------------------------------------------------
+// CAMPAIGN SETUP - PLAYER RESPONSES
+// --------------------------------------------------
+
+campaign_reply_open = false;
+
+campaign_response_buttons = [];
+
+var _response_x = 330;
+var _response_y = 190;
+var _response_width = 430;
+var _response_height = 54;
+var _response_gap = 4;
+
+var _response_texts = [
+    "Thanks for the heads-up. I'll take my time and make sure we get this right.",
+
+    "Sounds good. I've handled plenty of these before. I'll get it sorted out.",
+
+    "Excellent. This is exactly the kind of challenge I was hoping for. I don't anticipate any major difficulties.",
+
+    "Honestly, I'm surprised you even had to ask. I've forgotten more about PCB design than most engineers will ever know. Give me the board. I'll make it perfect."
+];
+
+campaign_response_difficulties = [
+    CampaignDifficulty.EASY,
+    CampaignDifficulty.MEDIUM,
+    CampaignDifficulty.HARD,
+    CampaignDifficulty.COW_MODE
+];
+
+for (var _i = 0; _i < array_length(_response_texts); _i++)
+{
+    var _bounds = {
+        x: _response_x,
+        y: _response_y + (_i * (_response_height + _response_gap)),
+        width: _response_width,
+        height: _response_height
+    };
+
+    var _button = ui_button_create(
+        "campaign_response_" + string(_i),
+        _response_texts[_i],
+        _bounds,
+        UIButtonStyle.STANDARD,
+        true,
+        undefined,
+        UIButtonTextMode.WRAPPED
+    );
+
+    array_push(campaign_response_buttons, _button);
+}
+
 // --------------------------------------------------
 // EVENT LIBRARY INITIALIZATION
 // --------------------------------------------------
