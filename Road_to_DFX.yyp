@@ -59,6 +59,7 @@
     {"id":{"name":"scr_advice_roster","path":"scripts/scr_advice_roster/scr_advice_roster.yy",},},
     {"id":{"name":"scr_advice_strategies","path":"scripts/scr_advice_strategies/scr_advice_strategies.yy",},},
     {"id":{"name":"scr_campaign_difficulty","path":"scripts/scr_campaign_difficulty/scr_campaign_difficulty.yy",},},
+    {"id":{"name":"scr_campaign_response_scroll","path":"scripts/scr_campaign_response_scroll/scr_campaign_response_scroll.yy",},},
     {"id":{"name":"scr_campaign_schedule","path":"scripts/scr_campaign_schedule/scr_campaign_schedule.yy",},},
     {"id":{"name":"scr_campaign_setup_menu_layout","path":"scripts/scr_campaign_setup_menu_layout/scr_campaign_setup_menu_layout.yy",},},
     {"id":{"name":"scr_campaign_setup_screen_renderer","path":"scripts/scr_campaign_setup_screen_renderer/scr_campaign_setup_screen_renderer.yy",},},

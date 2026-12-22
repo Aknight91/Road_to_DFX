@@ -20,6 +20,11 @@ draw_primary_screen(
 if (screen_manager.get_current_screen() == ScreenId.CAMPAIGN_SETUP
 && campaign_reply_open)
 {
+    // Clip response buttons to the visible list area.
+    var _previous_scissor = ui_clip_begin(
+        campaign_response_viewport
+    );
+
     for (
         var _i = 0;
         _i < array_length(campaign_response_buttons);
@@ -28,6 +33,16 @@ if (screen_manager.get_current_screen() == ScreenId.CAMPAIGN_SETUP
     {
         draw_ui_button(campaign_response_buttons[_i]);
     }
+
+    ui_clip_end(_previous_scissor);
+
+    // Draw the scrollbar using the shared scroll geometry.
+    var _response_scrollbar =
+        ui_scroll_view_get_scrollbar_layout(
+            campaign_response_scroll_view
+        );
+
+    draw_result_scrollbar_ui(_response_scrollbar);
 }
 
 // --------------------------------------------------

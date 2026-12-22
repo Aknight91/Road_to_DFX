@@ -88,11 +88,13 @@ campaign_reply_open = false;
 
 campaign_response_buttons = [];
 
-var _response_x = 330;
-var _response_y = 190;
-var _response_width = 430;
-var _response_height = 54;
-var _response_gap = 4;
+// The visible response-list area inside the monitor.
+campaign_response_viewport = {
+    x: 330,
+    y: 190,
+    width: 430,
+    height: 240
+};
 
 var _response_texts = [
     "Thanks for the heads-up. I'll take my time and make sure we get this right.",
@@ -114,11 +116,11 @@ campaign_response_difficulties = [
 for (var _i = 0; _i < array_length(_response_texts); _i++)
 {
     var _bounds = {
-        x: _response_x,
-        y: _response_y + (_i * (_response_height + _response_gap)),
-        width: _response_width,
-        height: _response_height
-    };
+	 x: campaign_response_viewport.x,
+	 y: campaign_response_viewport.y,
+	 width: campaign_response_viewport.width,
+	  height: 54
+	};
 
     var _button = ui_button_create(
         "campaign_response_" + string(_i),
@@ -132,6 +134,38 @@ for (var _i = 0; _i < array_length(_response_texts); _i++)
 
     array_push(campaign_response_buttons, _button);
 }
+
+// --------------------------------------------------
+// CAMPAIGN RESPONSE SCROLL VIEW
+// --------------------------------------------------
+
+// Measure response text and calculate content-space bounds.
+campaign_response_layout = campaign_response_calculate_layout(
+    campaign_response_buttons,
+    campaign_response_viewport
+);
+
+// Apply the measured bounds to the existing shared buttons.
+for (
+    var _i = 0;
+    _i < array_length(campaign_response_buttons);
+    _i++
+)
+{
+    ui_button_set_bounds(
+        campaign_response_buttons[_i],
+        campaign_response_layout.buttons[_i]
+    );
+}
+
+// Create an independent shared scroll view for this list.
+campaign_response_scroll_view = ui_scroll_view_create(
+    "campaign_setup_responses",
+    campaign_response_viewport,
+    campaign_response_layout.content_height,
+    36,
+    campaign_response_layout.scrollbar
+);
 
 // --------------------------------------------------
 // EVENT LIBRARY INITIALIZATION

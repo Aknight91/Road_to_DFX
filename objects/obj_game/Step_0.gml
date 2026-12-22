@@ -10,6 +10,8 @@
 
 var _screen_at_step_start =
     screen_manager.get_current_screen();
+
+
 // --------------------------------------------------
 // CAMPAIGN SETUP COMPUTER CURSOR
 // --------------------------------------------------
@@ -45,6 +47,8 @@ else
     window_set_cursor(cr_default);
     campaign_reply_hovered = false;
 }
+
+
 // Capture the overlay active before input is processed.
 // Prevents one click from affecting multiple overlay states.
 
@@ -111,7 +115,6 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
 // DRC HUNT - SESSION TIMER
 // --------------------------------------------------
 
-
 if (_screen_at_step_start == ScreenId.DRC_HUNT
 && screen_manager.can_receive_input(ScreenId.DRC_HUNT))
 {
@@ -125,7 +128,6 @@ if (_screen_at_step_start == ScreenId.DRC_HUNT
 }
 
 
-
 // --------------------------------------------------
 // DRC HUNT - MOVEMENT AND SHOOTING
 // --------------------------------------------------
@@ -136,8 +138,6 @@ if (_screen_at_step_start == ScreenId.DRC_HUNT
 && drc_hunt_hits < drc_hunt_max_hits
 && drc_violations > 0)
 {
-    
-    
     // ----------------------------------------------
     // MOVE ALL ACTIVE BOWTIES
     // ----------------------------------------------
@@ -188,6 +188,7 @@ if (_screen_at_step_start == ScreenId.DRC_HUNT
     }
 }
 
+
 // --------------------------------------------------
 // RETURN FROM DRC HUNT
 // --------------------------------------------------
@@ -219,7 +220,6 @@ if (_screen_at_step_start == ScreenId.DRC_HUNT
         mouse_clear(mb_left);
     }
 }
-
 
 
 // --------------------------------------------------
@@ -274,6 +274,7 @@ if (screen_manager.can_receive_input(ScreenId.TITLE))
     }
 }
 
+
 // --------------------------------------------------
 // CAMPAIGN SETUP - OUTLOOK EXPRESS INTERACTION
 // --------------------------------------------------
@@ -293,6 +294,12 @@ if (_screen_at_step_start == ScreenId.CAMPAIGN_SETUP
     if (keyboard_check_pressed(vk_escape))
     {
         campaign_reply_open = false;
+
+        ui_scroll_view_update(
+            campaign_response_scroll_view,
+            false
+        );
+
         selected_campaign_difficulty = CampaignDifficulty.NONE;
 
         screen_manager.navigate_to(ScreenId.TITLE);
@@ -324,9 +331,45 @@ if (_screen_at_step_start == ScreenId.CAMPAIGN_SETUP
 
     else if (campaign_reply_open)
     {
+        // Update scrolling before calculating visible button bounds.
+        ui_scroll_view_update(
+            campaign_response_scroll_view,
+            true
+        );
+
+        // Apply the current offset to the shared response buttons.
+        campaign_response_apply_scroll_offset(
+            campaign_response_buttons,
+            campaign_response_layout,
+            campaign_response_scroll_view.offset
+        );
+
+        // Only allow response selection inside the button area.
+        // The scrollbar and its gap are not part of this area.
+        var _response_button_area = {
+            x: campaign_response_viewport.x,
+            y: campaign_response_viewport.y,
+            width: campaign_response_layout.buttons[0].width,
+            height: campaign_response_viewport.height
+        };
+
+        var _mouse_over_response_area = point_in_rectangle(
+            _mouse_x,
+            _mouse_y,
+            _response_button_area.x,
+            _response_button_area.y,
+            _response_button_area.x + _response_button_area.width,
+            _response_button_area.y + _response_button_area.height
+        );
+
+        var _response_input_allowed = (
+            _mouse_over_response_area
+            && !campaign_response_scroll_view.dragging
+        );
+
         var _selected_response = ui_button_update_group(
             campaign_response_buttons,
-            true,
+            _response_input_allowed,
             _mouse_x,
             _mouse_y,
             mouse_check_button(mb_left),
@@ -360,6 +403,8 @@ if (_screen_at_step_start == ScreenId.CAMPAIGN_SETUP
         }
     }
 }
+
+
 // --------------------------------------------------
 // PAUSE MENU - ESCAPE KEY INPUT
 // --------------------------------------------------
@@ -372,27 +417,25 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
 {
     var _top_overlay = screen_manager.get_top_overlay();
 
-   
-// Close the confirmation first, if one is open
-if (_top_overlay == OverlayId.CONFIRMATION)
-{
-    screen_manager.close_top_overlay();
-	
-	pause_confirmation_action = "";
+    // Close the confirmation first, if one is open.
+    if (_top_overlay == OverlayId.CONFIRMATION)
+    {
+        screen_manager.close_top_overlay();
 
-    show_debug_message("PAUSE MENU: Confirmation cancelled");
-}
+        pause_confirmation_action = "";
 
-// Otherwise close the pause menu normally
-else if (_top_overlay == OverlayId.PAUSE_MENU)
-{
-    screen_manager.close_top_overlay();
+        show_debug_message("PAUSE MENU: Confirmation cancelled");
+    }
 
-    show_debug_message("PAUSE MENU: Closed");
-}
+    // Otherwise close the pause menu normally.
+    else if (_top_overlay == OverlayId.PAUSE_MENU)
+    {
+        screen_manager.close_top_overlay();
 
+        show_debug_message("PAUSE MENU: Closed");
+    }
 
-    // Escape opens the pause menu if no overlay is active
+    // Escape opens the pause menu if no overlay is active.
     else if (_top_overlay == noone
     && screen_manager.can_receive_input(ScreenId.GAMEPLAY))
     {
@@ -402,6 +445,7 @@ else if (_top_overlay == OverlayId.PAUSE_MENU)
     }
 }
 
+
 // --------------------------------------------------
 // PAUSE MENU - RESUME BUTTON INPUT
 // --------------------------------------------------
@@ -410,14 +454,14 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
 && screen_manager.get_top_overlay() == OverlayId.PAUSE_MENU
 && mouse_check_button_pressed(mb_left))
 {
-    // Get mouse position in GUI coordinates
+    // Get mouse position in GUI coordinates.
     var _mouse_x = device_mouse_x_to_gui(0);
     var _mouse_y = device_mouse_y_to_gui(0);
 
-    // Resume is the first menu button (index 0)
+    // Resume is the first menu button (index 0).
     var _resume_button = get_pause_menu_button_bounds(0);
 
-    // Check whether Resume was clicked
+    // Check whether Resume was clicked.
     if (point_in_rectangle(
         _mouse_x,
         _mouse_y,
@@ -427,10 +471,11 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
         _resume_button.y + _resume_button.height
     ))
     {
-        // Dismiss the pause overlay
+        // Dismiss the pause overlay.
         screen_manager.close_top_overlay();
     }
 }
+
 
 // --------------------------------------------------
 // PAUSE MENU - RESTART CONFIRMATION INPUT
@@ -443,7 +488,7 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
     var _mouse_x = device_mouse_x_to_gui(0);
     var _mouse_y = device_mouse_y_to_gui(0);
 
-    // Restart Campaign is menu index 3
+    // Restart Campaign is menu index 3.
     var _restart_button = get_pause_menu_button_bounds(3);
 
     if (point_in_rectangle(
@@ -455,15 +500,14 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
         _restart_button.y + _restart_button.height
     ))
     {
-        
-	// Record the requested confirmation action
-	pause_confirmation_action = "restart";
+        // Record the requested confirmation action.
+        pause_confirmation_action = "restart";
 
-	// Open confirmation without changing campaign state
-	screen_manager.open_overlay(OverlayId.CONFIRMATION);
-
-	}
+        // Open confirmation without changing campaign state.
+        screen_manager.open_overlay(OverlayId.CONFIRMATION);
+    }
 }
+
 
 // --------------------------------------------------
 // PAUSE MENU - RETURN TO TITLE CONFIRMATION INPUT
@@ -477,7 +521,7 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
     var _mouse_x = device_mouse_x_to_gui(0);
     var _mouse_y = device_mouse_y_to_gui(0);
 
-    // Return to Title is menu index 5
+    // Return to Title is menu index 5.
     var _return_button = get_pause_menu_button_bounds(5);
 
     if (point_in_rectangle(
@@ -489,13 +533,14 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
         _return_button.y + _return_button.height
     ))
     {
-        // Record the requested action
+        // Record the requested action.
         pause_confirmation_action = "title";
 
-        // Open the existing confirmation overlay
+        // Open the existing confirmation overlay.
         screen_manager.open_overlay(OverlayId.CONFIRMATION);
     }
 }
+
 
 // --------------------------------------------------
 // PAUSE MENU - QUIT TO DESKTOP CONFIRMATION INPUT
@@ -506,11 +551,11 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
 && screen_manager.get_top_overlay() == OverlayId.PAUSE_MENU
 && mouse_check_button_pressed(mb_left))
 {
-    // Get mouse position in GUI coordinates
+    // Get mouse position in GUI coordinates.
     var _mouse_x = device_mouse_x_to_gui(0);
     var _mouse_y = device_mouse_y_to_gui(0);
 
-    // Quit to Desktop is menu index 6
+    // Quit to Desktop is menu index 6.
     var _quit_button = get_pause_menu_button_bounds(6);
 
     if (point_in_rectangle(
@@ -522,14 +567,13 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
         _quit_button.y + _quit_button.height
     ))
     {
-        // Record the requested confirmation action
+        // Record the requested confirmation action.
         pause_confirmation_action = "quit";
 
-        // Open confirmation without exiting the game
+        // Open the existing confirmation overlay.
         screen_manager.open_overlay(OverlayId.CONFIRMATION);
     }
 }
-
 
 
 // --------------------------------------------------
@@ -564,17 +608,17 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
         _confirm_button.y + _confirm_button.height
     ))
     {
-        // Remember the action before clearing dialog state
+        // Remember the action before clearing dialog state.
         var _action = pause_confirmation_action;
 
-        // Close confirmation and pause overlays
+        // Close confirmation and pause overlays.
         screen_manager.close_top_overlay();
         screen_manager.close_top_overlay();
 
-        // Prevent click-through during navigation
+        // Prevent click-through during navigation.
         mouse_clear(mb_left);
 
-        // Clear the pending action
+        // Clear the pending action.
         pause_confirmation_action = "";
 
 
@@ -594,10 +638,10 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
 
         else if (_action == "title")
         {
-            // Remove gameplay choice buttons
+            // Remove gameplay choice buttons.
             clear_choice_buttons();
 
-            // Remove the reusable Continue button
+            // Remove the reusable Continue button.
             if (instance_exists(continue_button_instance))
             {
                 instance_destroy(continue_button_instance);
@@ -606,25 +650,25 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
             continue_button_instance = noone;
 
             // Require a new difficulty selection
-            // when beginning another campaign
+            // when beginning another campaign.
             selected_campaign_difficulty =
                 CampaignDifficulty.NONE;
 
             // Navigate to the title without starting
-            // or resetting a new campaign
+            // or resetting a new campaign.
             screen_manager.navigate_to(ScreenId.TITLE);
         }
-		
-			// ----------------------------------------------
-			// QUIT TO DESKTOP
-			// ----------------------------------------------
 
-			else if (_action == "quit")
-			{
-			    // Exit the application after confirmation
-			    game_end();
-			}
 
+        // ----------------------------------------------
+        // QUIT TO DESKTOP
+        // ----------------------------------------------
+
+        else if (_action == "quit")
+        {
+            // Exit the application after confirmation.
+            game_end();
+        }
     }
 
 
@@ -641,31 +685,34 @@ if (_screen_at_step_start == ScreenId.GAMEPLAY
         _cancel_button.y + _cancel_button.height
     ))
     {
-        // Close only the confirmation dialog
+        // Close only the confirmation dialog.
         screen_manager.close_top_overlay();
 
-        // Consume the click
+        // Consume the click.
         mouse_clear(mb_left);
 
-        // Clear the pending action
+        // Clear the pending action.
         pause_confirmation_action = "";
     }
 }
 
 
-// Toggle Debug Panel with CTRL + D
+// --------------------------------------------------
+// DEBUG PANEL TOGGLE
+// --------------------------------------------------
+
 if (keyboard_check_pressed(ord("D"))
 && keyboard_check(vk_control))
 {
     debug_panel_open = !debug_panel_open;
 }
 
+
 // --------------------------------------------------
 // PART 1: PROCESS PLAYER DECISIONS (KEYBOARD)
 // --------------------------------------------------
 
 if (get_campaign_phase() == CampaignPhase.CHOOSING)
-
 {
     var _choice_index = -1;
 
@@ -676,24 +723,18 @@ if (get_campaign_phase() == CampaignPhase.CHOOSING)
     else if (keyboard_check_pressed(ord("3")))
         _choice_index = 2;
 
- // --------------------------------------------------
- // PROCESS PLAYER DECISIONS (MOUSE)
- // --------------------------------------------------
+    // Get the event currently presented to the player.
+    var _keyboard_event = get_current_campaign_event();
 
-	// Get the event currently presented to the player
-	var _keyboard_event = get_current_campaign_event();
-
-	// Validate against the current event's choices
-	if (is_struct(_keyboard_event)
-	&& _choice_index >= 0
-	&& _choice_index < array_length(_keyboard_event.choices))
-	{
-	    apply_player_choice(_choice_index);
-	}
-
-
-
+    // Validate against the current event's choices.
+    if (is_struct(_keyboard_event)
+    && _choice_index >= 0
+    && _choice_index < array_length(_keyboard_event.choices))
+    {
+        apply_player_choice(_choice_index);
+    }
 }
+
 
 // --------------------------------------------------
 // PART 1B: SCROLL DECISION RESULTS
@@ -757,194 +798,190 @@ else
     );
 }
 
+
 // --------------------------------------------------
 // PART 2: ADVANCE TO THE NEXT EVENT
 // --------------------------------------------------
 
-// Route keyboard progression through the controller
+// Route keyboard progression through the controller.
 if (keyboard_check_pressed(vk_enter))
 {
-     request_continue();
+    request_continue();
 }
-
 
 
 if (screen_manager.can_receive_input(ScreenId.GAMEPLAY)
 && get_campaign_phase() == CampaignPhase.REVIEWING
 && continue_requested)
 {
- 
-	
-
-if (is_struct(active_encounter))
-{
-    // Record the resolved dynamic encounter once
-    if (record_completed_dynamic_encounter(id))
+    if (is_struct(active_encounter))
     {
-        var _completed_event_id = active_encounter.id;
-
-        show_debug_message(
-            "DYNAMIC PREVIEW: Completed event = "
-            + _completed_event_id
-        );
-
-        show_debug_message(
-            "DYNAMIC PREVIEW: Completed count = "
-            + string(campaign_events_completed)
-        );
-
-        show_debug_message(
-            "DYNAMIC PREVIEW: Routing completed = "
-            + string(
-                campaign_stage_events_completed[
-                    EventStage.ROUTING
-                ]
-            )
-        );
-
-        // Clear the completed encounter before
-        // attempting to select another one.
-        active_encounter = undefined;
-		
-
-        // --------------------------------------------------
-        // AUTOMATIC ENGINEERING STAGE PROGRESSION
-        // --------------------------------------------------
-
-        // A stage advances only after its scheduled target
-        // has been completed. Consequences do not count.
-        var _dynamic_finalized = false;
-
-        if (is_dynamic_stage_complete(id))
+        // Record the resolved dynamic encounter once.
+        if (record_completed_dynamic_encounter(id))
         {
-            var _completed_stage = current_event_stage;
+            var _completed_event_id = active_encounter.id;
 
-            if (_completed_stage < EventStage.RELEASE)
-            {
-                // Enforce stage targets and required reviews.
-                if (advance_dynamic_campaign_stage(id))
-                {
-                    show_debug_message(
-                        "DYNAMIC STAGE: Advanced from "
-                        + string(_completed_stage)
-                        + " to "
-                        + string(current_event_stage)
-                    );
-                }
-                else
-                {
-                    show_debug_message(
-                        "DYNAMIC STAGE: Advancement blocked"
-                    );
-                }
-            }
-            else
-            {
-                // Release is the last engineering stage.
-                if (is_dynamic_campaign_release_ready(id))
-                {
-                    _dynamic_finalized = finalize_dynamic_campaign(
-                        id,
-                        get_overdue_workdays()
-                    );
+            show_debug_message(
+                "DYNAMIC PREVIEW: Completed event = "
+                + _completed_event_id
+            );
 
-                    if (_dynamic_finalized)
+            show_debug_message(
+                "DYNAMIC PREVIEW: Completed count = "
+                + string(campaign_events_completed)
+            );
+
+            show_debug_message(
+                "DYNAMIC PREVIEW: Routing completed = "
+                + string(
+                    campaign_stage_events_completed[
+                        EventStage.ROUTING
+                    ]
+                )
+            );
+
+            // Clear the completed encounter before
+            // attempting to select another one.
+            active_encounter = undefined;
+
+
+            // --------------------------------------------------
+            // AUTOMATIC ENGINEERING STAGE PROGRESSION
+            // --------------------------------------------------
+
+            // A stage advances only after its scheduled target
+            // has been completed. Consequences do not count.
+            var _dynamic_finalized = false;
+
+            if (is_dynamic_stage_complete(id))
+            {
+                var _completed_stage = current_event_stage;
+
+                if (_completed_stage < EventStage.RELEASE)
+                {
+                    // Enforce stage targets and required reviews.
+                    if (advance_dynamic_campaign_stage(id))
                     {
                         show_debug_message(
-                            "DYNAMIC STAGE: Final release evaluated"
+                            "DYNAMIC STAGE: Advanced from "
+                            + string(_completed_stage)
+                            + " to "
+                            + string(current_event_stage)
                         );
                     }
                     else
                     {
                         show_debug_message(
-                            "DYNAMIC STAGE: Finalization rejected"
+                            "DYNAMIC STAGE: Advancement blocked"
                         );
                     }
                 }
                 else
                 {
+                    // Release is the last engineering stage.
+                    if (is_dynamic_campaign_release_ready(id))
+                    {
+                        _dynamic_finalized = finalize_dynamic_campaign(
+                            id,
+                            get_overdue_workdays()
+                        );
+
+                        if (_dynamic_finalized)
+                        {
+                            show_debug_message(
+                                "DYNAMIC STAGE: Final release evaluated"
+                            );
+                        }
+                        else
+                        {
+                            show_debug_message(
+                                "DYNAMIC STAGE: Finalization rejected"
+                            );
+                        }
+                    }
+                    else
+                    {
+                        show_debug_message(
+                            "DYNAMIC STAGE: Final release blocked"
+                        );
+                    }
+                }
+            }
+
+
+            if (!_dynamic_finalized)
+            {
+                if (begin_scheduled_campaign_encounter(id))
+                {
                     show_debug_message(
-                        "DYNAMIC STAGE: Final release blocked"
+                        "DYNAMIC CAMPAIGN: Next event = "
+                        + active_encounter.id
+                    );
+
+                    // Prepare the new encounter for player input.
+                    event_resolved = false;
+                    game_message = "";
+                    result_message = "";
+
+                    reset_result_scroll_state();
+                    refresh_choice_buttons();
+                }
+                else
+                {
+                    // No eligible encounter exists in this stage.
+                    //
+                    // This is an incomplete development build,
+                    // NOT a project failure or design release.
+                    //
+                    // Never return to the old prototype events.
+
+                    event_active = false;
+                    event_resolved = false;
+
+                    game_message = "EVENT POOL EXHAUSTED";
+
+                    result_message =
+                        "This development build has no further "
+                        + "eligible encounters for the current "
+                        + "engineering stage."
+                        + "\n\n"
+                        + "Your completed decisions were recorded. "
+                        + "No final design release was evaluated."
+                        + "\n\n"
+                        + "Use the Pause menu to restart the campaign "
+                        + "or return to the title screen.";
+
+                    show_debug_message(
+                        "DYNAMIC CAMPAIGN: Content exhausted in stage "
+                        + string(current_event_stage)
                     );
                 }
             }
+
+            // On finalization, leave event_active false so the
+            // existing FINISHED-phase UI and cleanup will run.
         }
+        else
+        {
+            // Preserve the encounter if recording fails.
+            game_message =
+                "DYNAMIC PREVIEW: Completion not recorded.";
 
-       
-if (!_dynamic_finalized)
-{
-    if (begin_scheduled_campaign_encounter(id))
-    {
-        show_debug_message(
-            "DYNAMIC CAMPAIGN: Next event = "
-            + active_encounter.id
-        );
-
-        // Prepare the new encounter for player input.
-        event_resolved = false;
-        game_message = "";
-        result_message = "";
-
-        reset_result_scroll_state();
-        refresh_choice_buttons();
-    }
-    else
-    {
-        // No eligible encounter exists in this stage.
-        //
-        // This is an incomplete development build,
-        // NOT a project failure or design release.
-        //
-        // Never return to the old prototype events.
-
-        event_active = false;
-        event_resolved = false;
-
-        game_message = "EVENT POOL EXHAUSTED";
-
-        result_message =
-            "This development build has no further "
-            + "eligible encounters for the current "
-            + "engineering stage."
-            + "\n\n"
-            + "Your completed decisions were recorded. "
-            + "No final design release was evaluated."
-            + "\n\n"
-            + "Use the Pause menu to restart the campaign "
-            + "or return to the title screen.";
-
-        show_debug_message(
-            "DYNAMIC CAMPAIGN: Content exhausted in stage "
-            + string(current_event_stage)
-        );
+            show_debug_message(
+                "DYNAMIC PREVIEW: Completion recording failed"
+            );
+        }
     }
 }
 
 
-        // On finalization, leave event_active false so the
-        // existing FINISHED-phase UI and cleanup will run.
-
-    }
-    else
-    {
-        // Preserve the encounter if recording fails
-        game_message =
-            "DYNAMIC PREVIEW: Completion not recorded.";
-
-        show_debug_message(
-            "DYNAMIC PREVIEW: Completion recording failed"
-        );
-    }
-}
-
-}
-// Reset the Continue request after checking progression
+// Reset the Continue request after checking progression.
 continue_requested = false;
+
 
 // --------------------------------------------------
 // PART 3: CLEAN UP BUTTONS WHEN GAMEPLAY ENDS
 // --------------------------------------------------
-
 
 if (get_campaign_phase() == CampaignPhase.FINISHED
 && array_length(choice_button_instances) > 0)
@@ -953,9 +990,7 @@ if (get_campaign_phase() == CampaignPhase.FINISHED
 }
 
 
-
-// Remove the Continue button when gameplay ends
-
+// Remove the Continue button when gameplay ends.
 if (get_campaign_phase() == CampaignPhase.FINISHED
 && instance_exists(continue_button_instance))
 {
@@ -963,8 +998,7 @@ if (get_campaign_phase() == CampaignPhase.FINISHED
 }
 
 
-
-/* 
+/*
  // --------------------------------------------------
  // TEMPORARY TEST: PROJECT CALENDAR INSPECTOR
  // --------------------------------------------------
@@ -985,10 +1019,9 @@ if (get_campaign_phase() == CampaignPhase.FINISHED
          + "\nHours accumulated today: "
          + string(project_work_hours_today)
          + "\nAdditional schedule delays: "
-         + string(project_schedule_delay_days)		 
-		 + "\nOverdue workdays: "
-		 + string(get_overdue_workdays())
-
+         + string(project_schedule_delay_days)
+         + "\nOverdue workdays: "
+         + string(get_overdue_workdays())
      );
  }
 
